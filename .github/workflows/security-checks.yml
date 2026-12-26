@@ -1,0 +1,15 @@
+name: security-checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Look for leaked secrets
+        run: |
+          if grep -rEn --exclude-dir=.git "sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|BEGIN [A-Z ]*PRIVATE KEY" . ; then
+            echo "Possible secret found"; exit 1
+          fi
+          echo "No secrets found"
